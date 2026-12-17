@@ -35,6 +35,8 @@ In *source*, you can pass either:
 
 When *source* matches a registered data source name, the DataManager binding takes priority. If both a data context property and a data source share the same name, the data source wins.
 
+A table bound to a data source has no column for the relationships of the data source (for example, `department` of a DataClass data source with a related entity): a worksheet table cannot display a related record. The key of the related record stays in its own column. To display a field of the related record, use a TableSheet ([VP ADD TABLE SHEET](VP%20ADD%20TABLE%20SHEET.md)) with a column value like `department.name`.
+
   * If you don't specify a *source*, the command creates an empty table with the size defined in *rangeObj*. 
   * If the specified *source* cannot be fully displayed in the document, no table is created.
 

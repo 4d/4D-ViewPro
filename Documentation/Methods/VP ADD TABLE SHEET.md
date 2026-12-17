@@ -6,7 +6,7 @@
 | Parameter    | Type    | Description |
 |-------------|---------|-------------|
 | vpAreaName  | Text    | 4D View Pro area form object name |
-| name        | Text    | Name for the new sheet tab and DataManager view |
+| name        | Text    | Name of the new sheet |
 | source      | Text    | Name of the data source registered with `VP ADD DATA SOURCE` |
 | options     | Object  | Additional options |
 
@@ -16,17 +16,20 @@ The `VP ADD TABLE SHEET` command creates a new TableSheet tab in the 4D View Pro
 
 A TableSheet is a special SpreadJS sheet type designed to display data from the [DataManager](https://developer.mescius.com/spreadjs/docs/features/data-manager). Unlike regular sheets where you place data cell by cell, a TableSheet automatically renders all rows and columns from the data source, with built-in support for sorting, filtering, and editing.
 
+The TableSheet is added after the existing sheets, or at the position given by the *index* option. An edited or inserted row stays pending (pencil in the row header) until it is saved with the row actions displayed in the row header: save and reset when the data source allows creation or update, remove when it allows deletion (see the *readOnly*, *allowCreate*, *allowUpdate* and *allowDelete* options of `VP ADD DATA SOURCE`). New rows can be added only when the data source allows creation. With a DataClass data source, a saved row is sent to 4D.
+
 In *vpAreaName*, pass the name of the 4D View Pro area.
 
-In *name*, pass the name for the new sheet tab. This name is also used as the DataManager view name. It must be unique among existing sheets.
+In *name*, pass the name of the new sheet: it is displayed in the sheet tab and identifies the TableSheet, for example in [VP REMOVE TABLE SHEET](VP%20REMOVE%20TABLE%20SHEET.md). It must be unique among existing sheets (worksheets and TableSheets): an error is raised if it is empty or if a sheet with this name already exists. The TableSheet displays a DataManager view of the data source, named *name* unless the *viewName* option gives another name.
 
-In *source*, pass the name of a data source previously registered with `VP ADD DATA SOURCE`. The data source must exist in the DataManager before calling this command.
+In *source*, pass the name of a data source previously registered with `VP ADD DATA SOURCE`. An error is raised if no data source has this name.
 
 In *options*, you can pass an object with the following properties:
 
 | Property   | Type | Default | Description |
 |-----------|------|---------|-------------|
-| sheetName | Text | *name*  | Custom display name for the sheet tab, if different from the view name. |
+| viewName | Text | *name* | Name of the DataManager view displayed by the TableSheet, if different from the sheet name. A data source cannot have two views with the same name: an error is raised if its views (TableSheets, tables of `VP CREATE TABLE`) already use this name. |
+| index | Integer | (after the last sheet) | Position of the sheet in the sheet tabs, counting the worksheets and the TableSheets: 0 for the first position. A value greater than the last position adds the sheet after the last one. |
 | columns   | Collection | (empty) | Array of column configuration objects for the DataManager view. When omitted, all columns are auto-generated from the data source schema. See [Column configuration](#column-configuration) below. |
 | defaultColumnWidth | Number | (auto) | Default width in pixels for columns that don't specify a width. |
 
@@ -44,7 +47,7 @@ Each object in the `columns` collection defines a view column. Columns are displ
 | headerFit | Text | Header layout: `"normal"`, `"vertical"`, or `"stack"`. |
 | showNullAs | Text | Display text for null values. |
 | showEmptyAs | Text | Display text for empty values. |
-| readonly | Boolean | Column-level read-only. |
+| readonly | Boolean | Column-level read-only. All the columns are read-only when the data source is read-only. |
 | required | Boolean | Column-level required. |
 | defaultValue | Variant | Default value for new rows. |
 | validator | Object | Validation rule (e.g., `{type: "number"; min: 0; max: 100}`). |
@@ -96,9 +99,9 @@ VP ADD DATA SOURCE("ViewProArea"; ds.Product; {name: "Products"})
 // Full view
 VP ADD TABLE SHEET("ViewProArea"; "AllProducts"; "Products")
 
-// Second view with a different sheet tab name
-VP ADD TABLE SHEET("ViewProArea"; "ProductsSummary"; "Products"; \
-  {sheetName: "Summary"})
+// Second TableSheet of the same data source, as the first sheet, with its own view name
+VP ADD TABLE SHEET("ViewProArea"; "Summary"; "Products"; \
+  {index: 0; viewName: "ProductsSummary"; columns: [{value: "name"}; {value: "price"}]})
 ```
 
 ### Custom column configuration

@@ -15,11 +15,15 @@ The `VP ADD DATA SOURCE` command registers a data source in the SpreadJS [DataMa
 
 The command supports three modes:
 
-- **DataClass mode**: pass a `4D.DataClass` object — schema is extracted automatically via ORDA, and CRUD operations are wired through the 4D REST API.
+- **DataClass mode**: pass a `4D.DataClass` object — schema is extracted automatically via ORDA, and the data is read and written by 4D (no REST server needed).
 - **Data mode**: pass a `Collection`, an `Object` (column-oriented), or a Text string (CSV/XML) — data is loaded in-memory into the DataManager with no REST endpoints.
 - **Custom mode**: pass a Text name and provide URLs in *options* — for any REST API, not limited to 4D.
 
 In *vpAreaName*, pass the name of the 4D View Pro area.
+
+If a data source with the same name already exists (added before, or saved in a document opened with `VP IMPORT DOCUMENT`), it is replaced, and its TableSheets display the new data source with the same columns. A DataClass data source saved in a document is not linked to 4D after the import: call `VP ADD DATA SOURCE` again to read its data.
+
+An error is raised if the data source cannot be added, for example if a relationship definition is invalid.
 
 In *source*, pass either:
 
@@ -34,9 +38,9 @@ When *source* is a `4D.DataClass`, the command:
 
 1. Retrieves the dataclass schema (field names and types) via ORDA `getInfo()`.
 2. Maps 4D field types to SpreadJS column types (`number`, `date`, `boolean`, `string`).
-3. Registers the data source in the DataManager with CRUD operations using the 4D REST API.
+3. Registers the data source in the DataManager: its entities are read from 4D (by pages of *pageSize* entities), and the rows saved in a TableSheet are created, updated or deleted in 4D.
 
-Only `storage` kind attributes are included as columns. Relation attributes (`relatedEntity` and `relatedEntities`) are automatically detected and used to create DataManager relationships when both related dataclasses are registered. See [Relationships](#relationships) below.
+Only `storage` kind attributes are included as columns. Picture, Blob and Object attributes are not included unless they are listed in *fields*. The primary key attribute is always included. Relation attributes (`relatedEntity` and `relatedEntities`) are automatically detected and used to create DataManager relationships when both related dataclasses are registered. See [Relationships](#relationships) below.
 
 ### Data Mode
 
@@ -58,25 +62,25 @@ The `options.remote` object is required in custom mode and defines the endpoint 
 
 ## Options
 
-### Common options (both modes)
+### Common options (all modes)
 
 | Property     | Type    | Default            | Description |
 |-------------|---------|-------------------|-------------|
 | name        | Text    | dataclass/source name | Custom name for the DataManager table. Allows registering multiple views of the same dataclass with different configurations. |
-| readOnly    | Boolean | False              | When True, disables all write operations (create, update, delete). |
+| readOnly    | Boolean | False              | When True, disables all write operations (create, update, delete): the columns of its TableSheets are read-only and no row can be added. |
 | allowCreate | Boolean | True               | Enable entity creation. Ignored if *readOnly* is True. |
 | allowUpdate | Boolean | True               | Enable entity updates. Ignored if *readOnly* is True. |
 | allowDelete | Boolean | True               | Enable entity deletion. Ignored if *readOnly* is True. |
 | autoSync    | Boolean | True               | Auto-commit changes to server. When False, enables batch mode. |
-| pageSize    | Integer | 100                | Number of records per page for pagination. |
-| primaryKey  | Text    | `"__KEY"` (DataClass mode) | Primary key field name. Required for relationships to work correctly. Automatically set to `"__KEY"` in DataClass mode. |
+| pageSize    | Integer | 100                | DataClass mode: number of entities read from 4D at a time. All the entities are read. |
+| primaryKey  | Text    | primary key of the dataclass (DataClass mode) | Primary key field name. Required for relationships to work correctly. In DataClass mode, the primary key attribute of the dataclass, always included even when *fields* does not list it. |
 | relationships | Object | (auto in DataClass mode) | Manual relationship definitions using SpreadJS `on` syntax. See [Relationships](#relationships) below. |
 
 ### DataClass mode options
 
 | Property | Type       | Default              | Description |
 |----------|-----------|----------------------|-------------|
-| fields   | Collection | All storage fields   | Collection of Text values specifying which dataclass fields to expose as columns. When provided, only the listed fields appear in the data source schema. |
+| fields   | Collection | All storage fields except Picture, Blob and Object fields | Collection of Text values specifying which storage attributes to expose as columns. When provided, only the listed attributes (and the primary key) appear in the data source schema. Relation attributes are not listed here: they are always available through the relationships. |
 
 ### Custom mode options
 
@@ -141,7 +145,14 @@ Both dataclasses must be registered as data sources for the relationship to be c
 
 ### Manual relationships (all modes)
 
-For custom or data mode data sources, you can define relationships explicitly using the `options.relationships` property with SpreadJS `on` syntax:
+You can define relationships explicitly using the `options.relationships` property. Each property is the name of a relationship and its value is an object with:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| on | Text | `"Table.field = OtherTable.otherField"`: *field* of *Table* (usually a foreign key) matches *otherField* of *OtherTable* (usually its primary key). |
+| inverseName | Text | Name of the inverse relationship, giving the related records of *Table* in *OtherTable*. Default: *Table*. |
+
+The relationship name gives the related record of *OtherTable* in *Table* (e.g. `"relatedCustomer.name"` in a TableSheet column of `Orders`). The two tables can be registered in any order. An invalid `on` expression raises an error.
 
 ```4d
 VP ADD DATA SOURCE("ViewProArea"; "Orders"; {\
@@ -153,7 +164,6 @@ VP ADD DATA SOURCE("ViewProArea"; "Orders"; {\
 })
 ```
 
-The `on` expression format is `"SourceTable.SourceField = TargetTable.TargetField"`.
 
 ## Examples
 
@@ -172,7 +182,7 @@ Register only specific fields in read-only mode with a custom name:
 ```4d
 var $options:={}
 $options.name:="Staff"
-$options.fields:=["lastName"; "firstName"; "salary"; "department"]
+$options.fields:=["lastName"; "firstName"; "salary"]
 $options.readOnly:=True
 
 VP ADD DATA SOURCE("ViewProArea"; ds.Employee; $options)
@@ -189,7 +199,7 @@ VP ADD DATA SOURCE("ViewProArea"; ds.Employee; {name: "EmployeeAdmin"})
 // Read-only summary view
 VP ADD DATA SOURCE("ViewProArea"; ds.Employee; {\
   name: "EmployeeSummary"; \
-  fields: ["lastName"; "firstName"; "department"]; \
+  fields: ["lastName"; "firstName"]; \
   readOnly: True\
 })
 ```

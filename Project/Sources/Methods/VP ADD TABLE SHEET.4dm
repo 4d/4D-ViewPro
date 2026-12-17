@@ -13,22 +13,27 @@ If (vp_initStorage)
 			
 			var $params:={}
 			
+			// $name is the name of the sheet tab (VP REMOVE TABLE SHEET); options.viewName the name of its DataManager view (default: $name)
 			$params.name:=$name
 			$params.source:=$source
 			
-			If ($nbParameters>=4)
-				$params.sheetName:=String:C10($options.sheetName)="" ? $name : $options.sheetName
+			If ($nbParameters>=4) && ($options#Null:C1517)
 				If ($options.columns#Null:C1517)
 					$params.columns:=$options.columns.copy()
 				End if 
 				If ($options.defaultColumnWidth#Null:C1517)
 					$params.defaultColumnWidth:=$options.defaultColumnWidth
 				End if 
-			Else 
-				$params.sheetName:=$name
+				If (String:C10($options.viewName)#"")
+					$params.viewName:=String:C10($options.viewName)
+				End if 
+				// position among all the sheet tabs (worksheets and TableSheets), 0 = first; default: after the last one
+				If (Value type:C1509($options.index)=Is real:K8:4) || (Value type:C1509($options.index)=Is longint:K8:6)
+					$params.index:=Num:C11($options.index)
+				End if 
 			End if 
 			
-			vp_runCommand($area; "create-table-sheet"; $params)
+			vp_runFunction($area; "create-table-sheet"; $params)
 			
 		End if 
 	End if 

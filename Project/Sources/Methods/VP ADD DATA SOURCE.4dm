@@ -27,15 +27,20 @@ If (vp_initStorage)
 					
 					$params.dataClassName:=$info.name
 					$params.name:=String:C10($options.name)="" ? $params.dataClassName : $options.name
-					
+					$params.primaryKey:=String:C10($info.primaryKey)
+
+					// the primary key is always given: it identifies the entities to update or delete
+					// pictures, blobs and objects cannot be displayed in a cell: only when listed in fields
 					var $attributes:=[]
 					var $fields : Collection:=(Value type:C1509($options.fields)=Is collection:K8:32) ? $options.fields : Null:C1517
 					var $attr : Object
 					var $attrName : Text
+					var $listed : Boolean
 					For each ($attrName; $source)
 						$attr:=$source[$attrName]
 						If ($attr.kind="storage")
-							If (($fields=Null:C1517) || ($fields.includes($attr.name)))
+							$listed:=($fields=Null:C1517) ? Not:C34(["image"; "blob"; "object"].includes(String:C10($attr.type))) : $fields.includes($attr.name)
+							If ($listed || ($attr.name=$params.primaryKey))
 								$attributes.push({name: $attr.name; type: String:C10($attr.type)})
 							End if
 						End if
@@ -138,7 +143,7 @@ If (vp_initStorage)
 
 			$params.options:=OB Copy:C1225($options)
 			
-			vp_runCommand($area; "add-data-source"; $params)
+			vp_runFunction($area; "add-data-source"; $params)
 			
 		End if 
 	End if 

@@ -11,7 +11,7 @@ If (vp_initStorage)
 
 		If (vp_isReady($area; Current method name:C684))
 
-			vp_runCommand($area; "remove-table-sheet"; {sheetName: $name})
+			vp_runFunction($area; "remove-table-sheet"; {name: $name})
 
 		End if
 	End if

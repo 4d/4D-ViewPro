@@ -16,7 +16,7 @@ The command removes both the sheet tab and its associated DataManager view. The 
 
 In *vpAreaName*, pass the name of the 4D View Pro area.
 
-In *name*, pass the name of the sheet tab to remove. This must match the sheet tab name (which defaults to the *name* parameter used in `VP ADD TABLE SHEET`, or the *sheetName* option if one was provided).
+In *name*, pass the name of the TableSheet to remove: the *name* given to `VP ADD TABLE SHEET`. If no TableSheet has this name, the command does nothing (a worksheet is never removed).
 
 ## Examples
 

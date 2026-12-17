@@ -21,6 +21,8 @@ In *name*, pass the name of the DataManager table to remove. This is either:
 
 If no data source with the given name exists, the command does nothing.
 
+A data source displayed in a TableSheet cannot be removed: an error is raised. Remove its TableSheets first with [VP REMOVE TABLE SHEET](VP%20REMOVE%20TABLE%20SHEET.md).
+
 > Removing a data source also removes any relationships associated with it in the DataManager.
 
 ## Examples

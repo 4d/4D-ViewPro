@@ -1,56 +1,37 @@
 # VP Get column attributes
 
 
-
-
-**VP Get table column attributes** ( *vpAreaName* : Text ; *tableName* : Text ; *column* : Integer {; *sheet* : Integer } ) : Object
+**VP Get column attributes** ( *rangeObj* : Object ) : Collection
 
 
 
 |Parameter|Type| |Description|
 |---|---|---|---|
-|vpAreaName |Text|->|4D View Pro area form object name|
-|tableName|Text|->|Table name|
-|column|Integer|->|Index of the column in the table|
-|sheet   |Integer|->|Sheet index (current sheet if omitted)|
-|Result |Object|<-|Attributes of the *column*|
-
+|rangeObj  |Object|->|Range object|
+|Result  |Collection|<-|Collection of column properties|
 
 ## Description
 
-The `VP Get table column attributes` command returns the current attributes of the specified *column* in the *tableName*.
+The `VP Get column attributes` command returns a collection of properties for any column in the *rangeObj*.
 
-In *vpAreaName*, pass the name of the 4D View Pro area.
+In *rangeObj*, pass an object containing a range of the columns whose attributes will be retrieved.
 
-In *sheet*, pass the index of the target sheet. If no index is specified or if you pass -1, the command applies to the current sheet.
-
->Indexing starts at 0.
-
-The command returns an object describing the current attributes of the *column*:
-
-|Property|Type|Description|
-|---|---|---|
-|dataField|text|Table column's property name in the data context. Not returned if the table is displayed automatically |
-|name|text|Table column's name.|
-|footerText|text|Column footer value.|
-|footerFormula|text|Column footer formula.|
-|filterButtonVisible|boolean|True if the table column's filter button is displayed, False otherwise. |
-
-If *tableName* is not found or if *column* index is higher than the number of columns, the command returns **null**. 
+The returned collection contains any properties for the columns, whether or not they have been set by the [VP SET COLUMN ATTRIBUTES](VP%20SET%20COLUMN%20ATTRIBUTES.md) method.
 
 ## Example
 
+The following code returns a collection of the attributes within the given range:
+
 ```4d
-var $attributes : Object
-$attributes:=VP Get table column attributes("ViewProArea"; $tableName; 1)
-If ($attributes.dataField#"")
-     ...
-End if
+var $range : Object
+var $attr : Collection
+ 
+$range:=VP Column("ViewProArea";1;2)
+$attr:=VP Get column attributes($range)
 ```
 
 ## See also
 
-[VP CREATE TABLE](VP%20CREATE%20TABLE.md)<br/>
-[VP Find table](VP%20Find%20table.md)<br/>
-[VP SET TABLE COLUMN ATTRIBUTES](VP%20SET%20TABLE%20COLUMN%20ATTRIBUTES.md)<br/>
-[VP RESIZE TABLE](VP%20RESIZE%20TABLE.md)
+[VP Get row attributes](VP%20Get%20row%20attributes.md)<br/>
+[VP SET COLUMN ATTRIBUTES](VP%20SET%20COLUMN%20ATTRIBUTES.md)<br/>
+[VP SET ROW ATTRIBUTES](VP%20SET%20ROW%20ATTRIBUTES.md)
